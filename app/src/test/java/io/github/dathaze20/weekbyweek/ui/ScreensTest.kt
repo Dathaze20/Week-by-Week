@@ -33,17 +33,23 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Opens every screen at the width of a Galaxy A17, at normal, large and the largest text, light and dark, and fails if
+ * Opens every screen on several kinds of phone (see [Phone]) and a tablet, and fails if
  * any words are cut off or run past the edge. The window is made very tall so the whole page is checked, not just the top.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36], application = TestApp::class, qualifiers = "w384dp-h7000dp-mdpi")
-class ScreensTest(private val name: String, private val text: Float, private val bold: Boolean) {
+@Config(sdk = [36], application = TestApp::class, qualifiers = "w384dp-h9000dp-mdpi")
+class ScreensTest(private val name: String, private val phone: Phone) {
+    /** [text] is the font size, [width] the units across. Screen zoom makes a phone narrower, and bold makes letters wider. */
+    enum class Phone(val text: Float, val width: Int, val bold: Boolean) {
+        NORMAL(1f, 384, false), LARGE(1.3f, 384, false), LARGEST(2f, 384, false),
+        ZOOMED_BOLD(1.5f, 338, true), SMALLEST(2f, 320, true), TABLET(1f, 800, false),
+    }
+
     @get:Rule val rule = createComposeRule()
 
     /** Samsung's "Bold font" setting makes every letter wider. */
-    private fun fonts(app: TestApp) = createFontFamilyResolver(app.createConfigurationContext(Configuration(app.resources.configuration).apply { fontWeightAdjustment = if (bold) 300 else 0 }))
+    private fun fonts(app: TestApp) = createFontFamilyResolver(app.createConfigurationContext(Configuration(app.resources.configuration).apply { fontWeightAdjustment = if (phone.bold) 300 else 0 }))
 
     private fun open(vm: AppViewModel) {
         when {
@@ -69,10 +75,10 @@ class ScreensTest(private val name: String, private val text: Float, private val
         runBlocking { if (name.startsWith("new-")) app.fresh() else if (!setup) app.fill(); if (name == "dark") app.repo.settings { it.copy(lookMode = "dark") }; if (name == "today") app.repo.settings { it.copy(tourDone = false) } }
         val vm = AppViewModel(app)
         open(vm)
-        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, text), LocalFontFamilyResolver provides fonts(app)) { if (name.startsWith("sheet")) Alone(vm) else AppRoot(vm) } }
+        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density * 384 / phone.width, phone.text), LocalFontFamilyResolver provides fonts(app)) { if (name.startsWith("sheet")) Alone(vm) else AppRoot(vm) } }
         rule.waitUntil(10_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); vm.data.value?.settings?.setupDone == !setup }
         rule.waitForIdle()
-        if (text != 1.3f) rule.onRoot().captureRoboImage("build/screens/$name-${(text * 100).toInt()}${if (bold) "b" else ""}.png")
+        if (phone != Phone.LARGE) rule.onRoot().captureRoboImage("build/screens/$name-${phone.name.lowercase()}.png")
         val wide = rule.onRoot().fetchSemanticsNode().size.width
         val bad = ArrayList<String>()
         fun walk(n: SemanticsNode) {
@@ -93,7 +99,7 @@ class ScreensTest(private val name: String, private val text: Float, private val
             n.children.forEach(::walk)
         }
         rule.onAllNodes(isRoot()).fetchSemanticsNodes().forEach(::walk)
-        assertTrue("$name at $text:\n" + bad.distinct().joinToString("\n"), bad.isEmpty())
+        assertTrue("$name on $phone:\n" + bad.distinct().joinToString("\n"), bad.isEmpty())
     }
 
     /** A sheet without its sliding window, so its full length can be checked. */
@@ -114,8 +120,8 @@ class ScreensTest(private val name: String, private val text: Float, private val
             Page.UnitsPage, Page.Reminders, Page.Tiles, Page.Health, Page.BackupPage, Page.Privacy, Page.About, Page.Safety, Page.LogBook, Page.PhotosPage, Page.Report,
         )
         fun nameOf(p: Page) = p.toString().substringBefore("(").lowercase()
-        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}, bold {2}")
+        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} on {1}")
         fun all(): List<Array<Any>> = (listOf("setup0", "setup1", "setup2", "setup3", "setup4", "setup5", "today", "dose", "progress", "calendar", "dark", "new-today", "new-dose", "new-progress") + sheets.keys + pages.map(::nameOf))
-            .filter { n -> System.getProperty("screens")?.split(",")?.contains(n) ?: true }.flatMap { n -> listOf(1f, 1.3f, 2f).flatMap { listOf(arrayOf<Any>(n, it, false), arrayOf<Any>(n, it, true)) } }
+            .filter { n -> System.getProperty("screens")?.split(",")?.contains(n) ?: true }.flatMap { n -> Phone.entries.map { arrayOf<Any>(n, it) } }
     }
 }

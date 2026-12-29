@@ -65,7 +65,8 @@ fun AppRoot(vm: AppViewModel, unlock: () -> Unit = {}) {
     AppTheme(data?.settings?.lookMode ?: "system") {
         CompositionLocalProvider(LocalHaptics provides haptics) {
             Box(Modifier.fillMaxSize().background(look.page)) {
-                when {
+                // On a tablet or a phone held sideways, a centered column keeps lines easy to read.
+                Box(Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxSize()) { when {
                     data == null -> {}
                     data.settings.appLock && vm.locked != false -> LockScreen(unlock)
                     !data.settings.setupDone -> Setup(vm)
@@ -77,7 +78,7 @@ fun AppRoot(vm: AppViewModel, unlock: () -> Unit = {}) {
                         LaunchedEffect(vm.party) { if (vm.party > 0) haptics.success() }
                         Celebration(vm.party)
                     }
-                }
+                } }
                 SnackLine(vm, Modifier.align(Alignment.BottomCenter))
                 vm.busy?.let { Busy(it) }
             }
@@ -145,7 +146,7 @@ fun titleOf(page: Page, data: AppData): String {
         Page.Settings -> "Settings"; Page.AddMedicine -> "Add medicine"; is Page.EditMedicine -> name(page.id); is Page.Plan -> "Dose plan"; is Page.Schedule -> "Day and time"
         is Page.PausePlan -> "Pause"; is Page.History -> "Dose history"; Page.Calendar -> "Calendar"; Page.You -> "About you"; Page.Goal -> "Goal and pace"; Page.Targets -> "Daily targets"
         Page.UnitsPage -> "Units"; Page.Reminders -> "Reminders"; Page.Tiles -> "Today screen"; Page.Health -> "Health Connect"; Page.BackupPage -> "Back up and restore"
-        Page.Privacy -> "Privacy and lock"; Page.About -> "About and help"; Page.Safety -> "Safety information"; Page.LogBook -> "History"; Page.PhotosPage -> "Progress photos"; Page.Report -> "Summary for my doctor"
+        Page.Privacy -> "Privacy and lock"; Page.About -> "About and help"; Page.Safety -> "Safety information"; Page.LogBook -> "History"; Page.PhotosPage -> "Progress photos"; Page.Report -> "Doctor summary"
     }
 }
 

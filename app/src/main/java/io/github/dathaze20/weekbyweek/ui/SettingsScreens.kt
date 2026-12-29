@@ -210,7 +210,7 @@ fun RemindersPage(vm: AppViewModel, data: AppData) {
         SwitchRow("Dose reminders", "On your dose day, at your usual time", s.doseReminders) { on -> vm.settings { it.copy(doseReminders = on) } }
         SwitchRow("Remind me again", "3 hours later, and the next morning for weekly shots, only if it is not logged", s.followUpReminder, s.doseReminders) { on -> vm.settings { it.copy(followUpReminder = on) } }
         SwitchRow("Running low", "${s.supplyWarnDays} days and 3 days before you run out", s.supplyReminder) { on -> vm.settings { it.copy(supplyReminder = on) } }
-        if (s.supplyReminder) Row(verticalAlignment = Alignment.CenterVertically) { Quiet("Days ahead", Modifier.weight(1f)); Counter(s.supplyWarnDays, 4..30, "days") { n -> vm.settings { it.copy(supplyWarnDays = n) } } }
+        if (s.supplyReminder) NamedCounter("Days ahead", s.supplyWarnDays, 4..30, "days") { n -> vm.settings { it.copy(supplyWarnDays = n) } }
         SwitchRow("Open pen expiring", "The day before and the last day", s.penReminder) { on -> vm.settings { it.copy(penReminder = on) } }
         SwitchRow("Weekly weigh-in", "At 8 in the morning", s.weighInReminder) { on -> vm.settings { it.copy(weighInReminder = on) } }
         if (s.weighInReminder) Choices((1..7).map { it to java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US) }, s.weighInWeekday) { d -> vm.settings { it.copy(weighInWeekday = d) } }

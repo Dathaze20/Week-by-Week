@@ -190,7 +190,7 @@ fun PlanPage(vm: AppViewModel, data: AppData, id: Long) {
     }
     Card {
         CardTitle("My prescriber told me to")
-        Row(verticalAlignment = Alignment.CenterVertically) { Body("Number of weeks", Modifier.weight(1f)); Counter(weeks, 1..26, "weeks") { weeks = it } }
+        NamedCounter("Number of weeks", weeks, 1..26, "weeks") { weeks = it }
         val current = Schedule.doseOn(steps, today)
         if (current != null) {
             SoftButton("Stay on ${Units.mg(current)} for ${Say.count(weeks, "more week")}", enabled = steps.any { it.fromDay > today }) { val new = Schedule.hold(steps, today, weeks * 7); steps.clear(); steps.addAll(new); note = "Staying on ${Units.mg(current)} longer" }

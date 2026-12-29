@@ -245,6 +245,12 @@ fun Counter(value: Int, range: IntRange, says: String, onChange: (Int) -> Unit) 
     RoundButton(Ico.PLUS, "More $says", enabled = value < range.last) { onChange(value + 1) }
 }
 
+/** A counter with its name beside it, or above it when the text is large. */
+@Composable
+fun NamedCounter(name: String, value: Int, range: IntRange, says: String, onChange: (Int) -> Unit) =
+    if (bigText) Column { Body(name); Counter(value, range, says, onChange) }
+    else Row(verticalAlignment = Alignment.CenterVertically) { Body(name, Modifier.weight(1f)); Counter(value, range, says, onChange) }
+
 /** 1 to 5 or 0 to 10 as a row of equal squares. */
 @Composable
 fun Scale(range: IntRange, chosen: Int?, says: String, onChoose: (Int) -> Unit) {
