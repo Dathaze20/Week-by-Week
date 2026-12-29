@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+.kotlin/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+*.apk
+*.aab
+# Signing keys never belong in this repository.
+*.keystore
+*.jks
+*.p12
+# Screenshots of anyone's real app stay out too.
+screenshots/
