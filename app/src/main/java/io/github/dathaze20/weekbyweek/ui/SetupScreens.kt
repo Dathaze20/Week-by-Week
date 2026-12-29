@@ -112,7 +112,7 @@ fun Setup(vm: AppViewModel) {
                 @Composable fun head(title: String, note: String) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Text(title, Modifier.semantics { heading() }, look.ink, style = Type.title); Body(note, color = look.quiet) }
                 when (d.step) {
                     0 -> {
-                        Box(Modifier.fillMaxWidth().padding(top = 36.dp), Alignment.Center) { SevenDots(150.dp) }
+                        Box(Modifier.fillMaxWidth().padding(top = if (bigText) 8.dp else 36.dp), Alignment.Center) { SevenDots(if (bigText) 88.dp else 150.dp) }
                         Text("Week by Week", Modifier.fillMaxWidth().semantics { heading() }, look.ink, style = Type.huge, textAlign = TextAlign.Center)
                         Text("Your shots, your weight and how you feel, all in one place.", Modifier.fillMaxWidth(), look.quiet, style = Type.body, textAlign = TextAlign.Center)
                         Card {

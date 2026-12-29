@@ -9,6 +9,9 @@ import androidx.compose.ui.Modifier
 import io.github.dathaze20.weekbyweek.data.AppData
 import io.github.dathaze20.weekbyweek.data.Intake
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import android.content.res.Configuration
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -36,8 +39,11 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], application = TestApp::class, qualifiers = "w384dp-h7000dp-mdpi")
-class ScreensTest(private val name: String, private val text: Float) {
+class ScreensTest(private val name: String, private val text: Float, private val bold: Boolean) {
     @get:Rule val rule = createComposeRule()
+
+    /** Samsung's "Bold font" setting makes every letter wider. */
+    private fun fonts(app: TestApp) = createFontFamilyResolver(app.createConfigurationContext(Configuration(app.resources.configuration).apply { fontWeightAdjustment = if (bold) 300 else 0 }))
 
     private fun open(vm: AppViewModel) {
         when {
@@ -63,10 +69,10 @@ class ScreensTest(private val name: String, private val text: Float) {
         runBlocking { if (name.startsWith("new-")) app.fresh() else if (!setup) app.fill(); if (name == "dark") app.repo.settings { it.copy(lookMode = "dark") }; if (name == "today") app.repo.settings { it.copy(tourDone = false) } }
         val vm = AppViewModel(app)
         open(vm)
-        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, text)) { if (name.startsWith("sheet")) Alone(vm) else AppRoot(vm) } }
+        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, text), LocalFontFamilyResolver provides fonts(app)) { if (name.startsWith("sheet")) Alone(vm) else AppRoot(vm) } }
         rule.waitUntil(10_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); vm.data.value?.settings?.setupDone == !setup }
         rule.waitForIdle()
-        if (text != 1.3f) rule.onRoot().captureRoboImage("build/screens/$name-${(text * 100).toInt()}.png")
+        if (text != 1.3f) rule.onRoot().captureRoboImage("build/screens/$name-${(text * 100).toInt()}${if (bold) "b" else ""}.png")
         val wide = rule.onRoot().fetchSemanticsNode().size.width
         val bad = ArrayList<String>()
         fun walk(n: SemanticsNode) {
@@ -108,8 +114,8 @@ class ScreensTest(private val name: String, private val text: Float) {
             Page.UnitsPage, Page.Reminders, Page.Tiles, Page.Health, Page.BackupPage, Page.Privacy, Page.About, Page.Safety, Page.LogBook, Page.PhotosPage, Page.Report,
         )
         fun nameOf(p: Page) = p.toString().substringBefore("(").lowercase()
-        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}")
+        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}, bold {2}")
         fun all(): List<Array<Any>> = (listOf("setup0", "setup1", "setup2", "setup3", "setup4", "setup5", "today", "dose", "progress", "calendar", "dark", "new-today", "new-dose", "new-progress") + sheets.keys + pages.map(::nameOf))
-            .filter { n -> System.getProperty("screens")?.split(",")?.contains(n) ?: true }.flatMap { n -> listOf(1f, 1.3f, 2f).map { arrayOf<Any>(n, it) } }
+            .filter { n -> System.getProperty("screens")?.split(",")?.contains(n) ?: true }.flatMap { n -> listOf(1f, 1.3f, 2f).flatMap { listOf(arrayOf<Any>(n, it, false), arrayOf<Any>(n, it, true)) } }
     }
 }
