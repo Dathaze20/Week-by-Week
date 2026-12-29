@@ -68,7 +68,7 @@ private fun WeekStrip(vm: AppViewModel, data: AppData, states: List<MedicineStat
     Card {
         CardTitle("${Say.date(start)} to ${Say.date(start + 6)}", "Calendar") { vm.open(Page.Calendar) }
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
-            (start..start + 6).forEach { day -> DayCell(day, today, Say.shortWeekday(day), data, states, Modifier.weight(1f)) { vm.calendarDay = day; vm.open(Page.Calendar) } }
+            (start..start + 6).forEach { day -> DayCell(day, today, Say.shortWeekday(day).take(if (bigText) 2 else 3), data, states, Modifier.weight(1f)) { vm.calendarDay = day; vm.open(Page.Calendar) } }
         }
         Legend()
     }

@@ -46,8 +46,8 @@ interface Store {
     @Query("SELECT * FROM ScheduleRule ORDER BY fromDay, id") suspend fun rules(): List<ScheduleRule>
     @Query("SELECT * FROM PlanStep ORDER BY fromDay, id") suspend fun steps(): List<PlanStep>
     @Query("SELECT * FROM Pause ORDER BY fromDay") suspend fun pauses(): List<Pause>
-    @Query("SELECT * FROM DoseChange ORDER BY at DESC") suspend fun changes(): List<DoseChange>
-    @Query("SELECT * FROM DoseLog ORDER BY at DESC") suspend fun doses(): List<DoseLog>
+    @Query("SELECT * FROM DoseChange ORDER BY at DESC, id DESC") suspend fun changes(): List<DoseChange>
+    @Query("SELECT * FROM DoseLog ORDER BY at DESC, id DESC") suspend fun doses(): List<DoseLog>
     @Query("SELECT * FROM SupplyEvent ORDER BY at, id") suspend fun supply(): List<SupplyEvent>
     @Query("SELECT * FROM WeightLog ORDER BY at") suspend fun weights(): List<WeightLog>
     @Query("SELECT * FROM MeasureLog ORDER BY at") suspend fun measures(): List<MeasureLog>

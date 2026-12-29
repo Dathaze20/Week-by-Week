@@ -1,6 +1,13 @@
 package io.github.dathaze20.weekbyweek.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import io.github.dathaze20.weekbyweek.data.AppData
+import io.github.dathaze20.weekbyweek.data.Intake
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -43,6 +50,8 @@ class ScreensTest(private val name: String, private val text: Float) {
             name == "dose" -> vm.tab = Tab.DOSE
             name == "progress" -> vm.tab = Tab.PROGRESS
             name == "calendar" -> { vm.calendarDay = vm.today - 7; vm.open(Page.Calendar) }
+            name.startsWith("sheet") -> {}
+            name == "dark" -> vm.tab = Tab.PROGRESS
             else -> pages.first { nameOf(it) == name }.let(vm::open)
         }
     }
@@ -50,10 +59,10 @@ class ScreensTest(private val name: String, private val text: Float) {
     @Test fun `nothing is cut off`() {
         val app = ApplicationProvider.getApplicationContext<TestApp>()
         val setup = name.startsWith("setup")
-        runBlocking { if (!setup) app.fill(); if (name == "today") app.repo.settings { it.copy(tourDone = false) } }
+        runBlocking { if (!setup) app.fill(); if (name == "dark") app.repo.settings { it.copy(lookMode = "dark") }; if (name == "today") app.repo.settings { it.copy(tourDone = false) } }
         val vm = AppViewModel(app)
         open(vm)
-        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, text)) { AppRoot(vm) } }
+        rule.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, text)) { if (name.startsWith("sheet")) Alone(vm) else AppRoot(vm) } }
         rule.waitUntil(10_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); vm.data.value?.settings?.setupDone == !setup }
         rule.waitForIdle()
         if (text != 1.3f) rule.onRoot().captureRoboImage("build/screens/$name-${(text * 100).toInt()}.png")
@@ -80,14 +89,26 @@ class ScreensTest(private val name: String, private val text: Float) {
         assertTrue("$name at $text:\n" + bad.distinct().joinToString("\n"), bad.isEmpty())
     }
 
+    /** A sheet without its sliding window, so its full length can be checked. */
+    @androidx.compose.runtime.Composable
+    private fun Alone(vm: AppViewModel) {
+        val data by vm.data.collectAsState()
+        AppTheme { Box(Modifier.background(look.page)) { data?.let { SheetBody(vm, it, sheets.getValue(name)(it)) } } }
+    }
+
     companion object {
+        val sheets: Map<String, (AppData) -> Sheet> = mapOf(
+            "sheet-menu" to { _ -> Sheet.Menu }, "sheet-dose" to { _ -> Sheet.Dose(1) }, "sheet-dose-edit" to { d -> Sheet.Dose(1, d.doses.first()) }, "sheet-weight" to { d -> Sheet.Weight(d.weights.last()) },
+            "sheet-check" to { d -> Sheet.Check(d.checkIns.last().day) }, "sheet-effect" to { d -> Sheet.Effect(d.sideEffects.first().copy(severity = 8)) }, "sheet-water" to { _ -> Sheet.Amount(Intake.WATER) },
+            "sheet-measure" to { d -> Sheet.Measure(d.measures.last()) }, "sheet-sugar" to { d -> Sheet.Sugar(d.bloodSugar.last().copy(mgDl = 60.0)) }, "sheet-supply" to { _ -> Sheet.Supply(1) },
+        )
         val pages = listOf(
             Page.Settings, Page.AddMedicine, Page.EditMedicine(1), Page.Plan(1), Page.Schedule(1), Page.PausePlan(1), Page.History(1), Page.You, Page.Goal, Page.Targets,
             Page.UnitsPage, Page.Reminders, Page.Tiles, Page.Health, Page.BackupPage, Page.Privacy, Page.About, Page.Safety, Page.LogBook, Page.PhotosPage, Page.Report,
         )
         fun nameOf(p: Page) = p.toString().substringBefore("(").lowercase()
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}")
-        fun all(): List<Array<Any>> = (listOf("setup0", "setup1", "setup2", "setup3", "setup4", "setup5", "today", "dose", "progress", "calendar") + pages.map(::nameOf))
+        fun all(): List<Array<Any>> = (listOf("setup0", "setup1", "setup2", "setup3", "setup4", "setup5", "today", "dose", "progress", "calendar", "dark") + sheets.keys + pages.map(::nameOf))
             .filter { n -> System.getProperty("screens")?.split(",")?.contains(n) ?: true }.flatMap { n -> listOf(1f, 1.3f, 2f).map { arrayOf<Any>(n, it) } }
     }
 }

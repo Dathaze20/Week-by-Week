@@ -355,7 +355,7 @@ fun SafetyPage(vm: AppViewModel, data: AppData) {
         BigButton("Call Poison Help", color = look.accent, onColor = if (look.dark) look.page else androidx.compose.ui.graphics.Color.White) { runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, "tel:18002221222".toUri())) } }
     }
     Card {
-        CardTitle("Call your prescriber for")
+        CardTitle("Call your prescriber right away for")
         listOf(
             "Severe stomach pain that will not go away, with or without vomiting. It may be your pancreas or gallbladder.", "Vomiting or diarrhea you cannot keep up with by drinking. Losing fluids can hurt your kidneys.",
             "A lump in your neck, a hoarse voice, or trouble swallowing.", "Changes in your eyesight.", "Yellow skin or eyes.",

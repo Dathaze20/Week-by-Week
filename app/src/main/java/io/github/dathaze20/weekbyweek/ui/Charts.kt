@@ -203,19 +203,24 @@ fun StepChart(steps: List<Pair<Long, Double>>, today: Long, end: Long, says: Str
         val textHigh = measure.measure("0", label).size.height.toFloat()
         val base = size.height - textHigh - 6.dp.toPx(); val top = textHigh + 8.dp.toPx()
         var nameEnd = -1f; var dateEnd = -1f
-        steps.forEachIndexed { i, (from, mg) ->
+        class Step(val from: Long, val mg: Double, val x: Float, val w: Float, val h: Float, val now: Boolean)
+        val bars = steps.mapIndexed { i, (from, mg) ->
             val to = steps.getOrNull(i + 1)?.first ?: end
-            val x = (from - first) / span * size.width; val w = (to - from) / span * size.width
-            val h = ((base - top) * (0.22 + 0.78 * mg / high)).toFloat()
-            val now = today in from until to || (i == 0 && today < from)
+            Step(from, mg, (from - first) / span * size.width, (to - from) / span * size.width, ((base - top) * (0.22 + 0.78 * mg / high)).toFloat(), today in from until to || (i == 0 && today < from))
+        }
+        bars.forEach { with(it) {
             drawRoundRect(if (now) l.line1 else l.line1.copy(alpha = 0.32f), Offset(x + 1.dp.toPx(), base - h), Size(max(2f, w - 2.dp.toPx()), h), CornerRadius(4.dp.toPx()))
+        } }
+        bars.forEach { with(it) {
             val t = measure.measure(yLabel(mg), label)
             val tx = (x + w / 2 - t.size.width / 2).coerceIn(0f, max(0f, size.width - t.size.width))
-            if (tx > nameEnd) { drawText(t, topLeft = Offset(tx, base - h - textHigh - 2.dp.toPx())); nameEnd = tx + t.size.width + 6.dp.toPx() }
+            // A name wider than its own bar sits above whatever bars it reaches over.
+            val over = bars.filter { b -> b.x < tx + t.size.width && b.x + b.w > tx }.maxOf { b -> b.h }
+            if (tx > nameEnd) { drawText(t, topLeft = Offset(tx, base - over - textHigh - 2.dp.toPx())); nameEnd = tx + t.size.width + 6.dp.toPx() }
             val d = measure.measure(xLabel(from), label.copy(color = l.quiet))
             val dx = x.coerceIn(0f, max(0f, size.width - d.size.width))
             if (dx > dateEnd) { drawText(d, topLeft = Offset(dx, size.height - textHigh)); dateEnd = dx + d.size.width + 10.dp.toPx() }
-        }
+        } }
     }
 }
 
