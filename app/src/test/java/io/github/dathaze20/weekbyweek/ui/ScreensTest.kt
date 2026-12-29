@@ -46,6 +46,7 @@ class ScreensTest(private val name: String, private val text: Float) {
                 d.step = name.last().digitToIntOrNull() ?: 0
                 d.name = "Alexandria"; d.medicine.choose(io.github.dathaze20.weekbyweek.core.Medicines.find("ozempic")); d.medicine.mg = "0.25"; d.medicine.nextDay = vm.today; d.medicine.labelSteps = true
             }
+            name.startsWith("new-") -> vm.tab = Tab.valueOf(name.removePrefix("new-").uppercase())
             name == "today" -> vm.tab = Tab.TODAY
             name == "dose" -> vm.tab = Tab.DOSE
             name == "progress" -> vm.tab = Tab.PROGRESS
@@ -59,7 +60,7 @@ class ScreensTest(private val name: String, private val text: Float) {
     @Test fun `nothing is cut off`() {
         val app = ApplicationProvider.getApplicationContext<TestApp>()
         val setup = name.startsWith("setup")
-        runBlocking { if (!setup) app.fill(); if (name == "dark") app.repo.settings { it.copy(lookMode = "dark") }; if (name == "today") app.repo.settings { it.copy(tourDone = false) } }
+        runBlocking { if (name.startsWith("new-")) app.fresh() else if (!setup) app.fill(); if (name == "dark") app.repo.settings { it.copy(lookMode = "dark") }; if (name == "today") app.repo.settings { it.copy(tourDone = false) } }
         val vm = AppViewModel(app)
         open(vm)
         rule.setContent { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, text)) { if (name.startsWith("sheet")) Alone(vm) else AppRoot(vm) } }
@@ -108,7 +109,7 @@ class ScreensTest(private val name: String, private val text: Float) {
         )
         fun nameOf(p: Page) = p.toString().substringBefore("(").lowercase()
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} at {1}")
-        fun all(): List<Array<Any>> = (listOf("setup0", "setup1", "setup2", "setup3", "setup4", "setup5", "today", "dose", "progress", "calendar", "dark") + sheets.keys + pages.map(::nameOf))
+        fun all(): List<Array<Any>> = (listOf("setup0", "setup1", "setup2", "setup3", "setup4", "setup5", "today", "dose", "progress", "calendar", "dark", "new-today", "new-dose", "new-progress") + sheets.keys + pages.map(::nameOf))
             .filter { n -> System.getProperty("screens")?.split(",")?.contains(n) ?: true }.flatMap { n -> listOf(1f, 1.3f, 2f).map { arrayOf<Any>(n, it) } }
     }
 }

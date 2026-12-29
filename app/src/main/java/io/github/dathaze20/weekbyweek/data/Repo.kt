@@ -94,6 +94,7 @@ class Repo(val db: Db, private val photos: Photos, val now: () -> ZonedDateTime 
     suspend fun supplyRefill(medicineId: Long, count: Int) =
         store.save(SupplyEvent(medicineId = medicineId, at = nowMs(), day = today(), kind = "REFILL", amount = count))
 
+    suspend fun save(row: SupplyEvent) = store.save(row)
     suspend fun deleteSupply(id: Long) = store.deleteSupply(id)
 
     suspend fun save(row: WeightLog) = store.save(row)

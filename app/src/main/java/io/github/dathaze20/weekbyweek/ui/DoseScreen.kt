@@ -74,7 +74,7 @@ fun DoseScreen(vm: AppViewModel, data: AppData) {
         s.futureSteps.firstOrNull()?.let { Body("${Units.mg(it.mg)} is planned from ${Say.day(it.fromDay, today)}.") } ?: Quiet("No change is planned.")
         if (!m.planConfirmed) {
             Notice("Does this match your prescription?")
-            Pair2({ SoftButton("Yes, it matches", it, Ico.CHECK) { vm.save(m.copy(planConfirmed = true)) } }, { SoftButton("No, fix it", it, Ico.EDIT) { vm.open(Page.Plan(m.id)) } })
+            Pair2({ SoftButton("Yes, it does", it, Ico.CHECK) { vm.save(m.copy(planConfirmed = true)) } }, { SoftButton("No, fix it", it, Ico.EDIT) { vm.open(Page.Plan(m.id)) } })
         }
     }
 

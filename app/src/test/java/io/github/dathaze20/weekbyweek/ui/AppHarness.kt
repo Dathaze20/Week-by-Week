@@ -39,3 +39,11 @@ suspend fun TestApp.fill(name: String = "Sam", known: String = "ozempic") {
     repo.save(IntakeLog(at = 1, day = today, kind = Intake.WATER.name, amount = 710.0)); repo.save(IntakeLog(at = 2, day = today, kind = Intake.PROTEIN.name, amount = 95.0)); repo.save(IntakeLog(at = 3, day = today, kind = Intake.STEPS.name, amount = 3200.0))
     (0..6).forEach { repo.save(BloodSugarLog(at = clock.plusDaysMs(-it * 3L), day = today - it * 3, minute = 480, mgDl = 98.0 + it * 2, moment = "Fasting")) }
 }
+
+/** Someone who just finished setup: a first shot planned in two days, one weight, nothing logged. */
+suspend fun TestApp.fresh() {
+    val today = clock.toLocalDate().toEpochDay()
+    repo.settings { it.copy(setupDone = true, name = "Sam", heightCm = 170.0, startKg = 95.0, startDay = today, goalKg = 80.0) }
+    repo.add(NewMedicine(Medicine(known = "ozempic", name = "Ozempic", generic = "Semaglutide", form = Form.PEN.name, startDay = today + 2), today + 2, 7,
+        listOf(today + 2 to 0.25, today + 30 to 0.5).map { (d, mg) -> PlanStep(medicineId = 0, fromDay = d, mg = mg) }, 4))
+}

@@ -358,7 +358,7 @@ fun SupplySheet(vm: AppViewModel, data: AppData, medicineId: Long) {
         state.supplyHistory.take(20).forEach { e ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Body((if (e.kind == "SET") "Counted ${e.amount}" else "Refill of ${e.amount}") + ", " + Say.day(e.day, vm.today), Modifier.weight(1f))
-                RoundButton(Ico.TRASH, "Delete", size = 44.dp, tint = look.bad) { vm.run("Deleted") { vm.repo.deleteSupply(e.id) } }
+                RoundButton(Ico.TRASH, "Delete", size = 44.dp, tint = look.bad) { vm.run("Deleted", undo = { vm.repo.save(e) }) { vm.repo.deleteSupply(e.id) } }
             }
         }
     }
