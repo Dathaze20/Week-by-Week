@@ -67,7 +67,9 @@ android {
             it.systemProperty("robolectric.graphicsMode", "NATIVE")
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             it.systemProperty("roborazzi.test.record", "true")
-            it.maxHeapSize = "3g"
+            System.getProperty("screens")?.let { only -> it.systemProperty("screens", only) } // -Dscreens=today,dose runs just those
+            it.maxHeapSize = "2g"
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
             // Robolectric fetches its Android image itself; let it use the machine's proxy settings.
             listOf("https.proxyHost", "https.proxyPort", "javax.net.ssl.trustStore").forEach { key ->
                 System.getProperty(key)?.let { value -> it.systemProperty(key, value) }
@@ -102,7 +104,10 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.foundation)
     implementation(libs.androidx.material3)
-    implementation(libs.androidx.material.icons.extended)
+
+    // An empty screen for tests to draw in. Test builds only.
+    debugImplementation(platform(libs.androidx.compose.bom))
+    debugImplementation(libs.androidx.ui.test.manifest)
 
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.ui.test.junit4)

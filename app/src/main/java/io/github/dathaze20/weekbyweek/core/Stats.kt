@@ -136,8 +136,8 @@ object Insights {
         val best = by.maxBy { it.value.average() }
         val worst = by.minBy { it.value.average() }
         if (best.value.average() - worst.value.average() < 0.5) return Insight("Steady through the week", "Your days feel about the same all week long, whatever the day after your shot.")
-        fun name(d: Int) = if (d == 0) "shot day" else if (d == 1) "the day after" else "$d days after"
-        return Insight("Best and hardest days", "You feel best on ${name(best.key)} and it is hardest on ${name(worst.key)}.")
+        fun name(d: Int) = if (d == 0) "on shot day" else if (d == 1) "the day after your shot" else "$d days after your shot"
+        return Insight("Best and hardest days", "You feel best ${name(best.key)}. Your hardest days come ${name(worst.key)}.")
     }
 
     fun sleep(checkIns: List<CheckIn>): Insight? {

@@ -39,7 +39,7 @@ class ScheduleTest {
         val s = sample().on(1000)
         assertEquals(SlotState.DUE, s.next!!.state)
         assertNull(s.lastTaken)
-        assertNull(s.cycleDay)
+        assertNull(s.daysSinceLast)
     }
 
     @Test fun `ozempic can be late for five days and not six`() {

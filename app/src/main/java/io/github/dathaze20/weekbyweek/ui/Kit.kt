@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -87,7 +88,7 @@ fun CardTitle(text: String, action: String? = null, icon: Ico? = null, onAction:
     }
     if (action == null) title(Modifier)
     else if (bigText) Column { title(Modifier); Link(action, onClick = onAction) }
-    else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { title(Modifier.weight(1f)); Spacer(Modifier.width(8.dp)); Link(action, onClick = onAction) }
+    else Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) { title(Modifier.weight(1f)); Spacer(Modifier.width(8.dp)); Link(action, Modifier.requiredHeight(46.dp), onClick = onAction) }
 }
 
 @Composable

@@ -141,8 +141,8 @@ class MedicineState(data: AppData, val medicine: Medicine, val today: Long) {
 
     val lastTaken: DoseLog? = taken.firstOrNull()
 
-    /** Day 1 is shot day. Null before the first dose. */
-    val cycleDay: Int? = lastTaken?.let { (today - it.day + 1).toInt() }?.takeIf { it >= 1 }
+    /** Null before the first dose. */
+    val daysSinceLast: Int? = lastTaken?.let { (today - it.day).toInt() }?.takeIf { it >= 0 }
     val cycleFraction: Float = lastTaken?.let { ((today - it.day).toFloat() / everyDays).coerceIn(0f, 1f) } ?: 0f
 
     fun slotForDay(day: Long, ignoring: Long? = null): Long? {
