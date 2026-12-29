@@ -123,7 +123,7 @@ fun Setup(vm: AppViewModel) {
                         Quiet(NOT_ADVICE)
                     }
                     1 -> {
-                        head("Who is this for?", "Both are optional. You can change them any time.")
+                        head("Who is this for?", "A name and a picture. Both are optional.")
                         Box(Modifier.fillMaxWidth(), Alignment.Center) { Avatar(d.avatar, d.name, vm.photos, 104.dp) }
                         TextBox("First name", d.name) { d.name = it }
                         FacePicker(d.avatar, { d.avatar = it?.let { f -> "emoji:$f" } }) { uri -> scope.launch { runCatching { withContext(Dispatchers.IO) { vm.photos.import(uri, 512) } }.onSuccess { d.avatar = "photo:$it" }.onFailure { vm.say("That photo could not be opened") } } }
@@ -231,7 +231,8 @@ fun MedicineDetails(d: MedicineDraft, today: Long) {
     Choices((listOf(7, 1, 14) + k.everyDays).distinct().map { it to Say.every(it) }, d.every) { d.every = it }
     DayField("Next dose", d.nextDay, today, min = today - 13, max = today + 60) { d.nextDay = it }
     TimeField("Usual time", d.minute) { d.minute = it }
-    DayField("First ever dose (optional)", d.startDay, today, max = today) { d.startDay = it }
+    DayField("When you first started it (optional)", d.startDay, today, max = today) { d.startDay = it }
+    d.dateDoubt()?.let { Notice(it, warn = true) }
     val label = d.dose?.let { dose -> k.steps.indexOfFirst { it.mg == dose }.takeIf { it >= 0 && it < k.steps.lastIndex } }
     if (label != null) {
         Text("What comes after this dose?", color = look.ink, style = Type.strong)

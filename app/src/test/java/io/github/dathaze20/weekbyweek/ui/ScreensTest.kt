@@ -57,6 +57,7 @@ class ScreensTest(private val name: String, private val phone: Phone) {
                 val d = vm.draft
                 d.step = name.last().digitToIntOrNull() ?: 0
                 d.name = "Alexandria"; d.medicine.choose(io.github.dathaze20.weekbyweek.core.Medicines.find("ozempic")); d.medicine.mg = "0.25"; d.medicine.nextDay = vm.today; d.medicine.labelSteps = true
+                if (d.step == 4) { d.medicine.nextDay = vm.today + 2; d.medicine.startDay = vm.today }
             }
             name.startsWith("new-") -> vm.tab = Tab.valueOf(name.removePrefix("new-").uppercase())
             name == "today" -> vm.tab = Tab.TODAY

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import io.github.dathaze20.weekbyweek.core.Form
 import io.github.dathaze20.weekbyweek.core.KnownMedicine
 import io.github.dathaze20.weekbyweek.core.Medicines
+import io.github.dathaze20.weekbyweek.core.Say
 import io.github.dathaze20.weekbyweek.core.Schedule
 import io.github.dathaze20.weekbyweek.core.Units
 import io.github.dathaze20.weekbyweek.data.Medicine
@@ -68,6 +69,12 @@ class MedicineDraft {
         dose == null -> "Choose your dose"
         nextDay == null -> "Choose the day of your next dose"
         else -> null
+    }
+
+    /** A start date closer to the next dose than two doses can be is most likely a mix-up with the last shot. */
+    fun dateDoubt(): String? {
+        val gap = (nextDay ?: return null) - (startDay ?: return null)
+        return if (gap in 1 until every) "That is only ${Say.count(gap.toInt(), "day")} before your next dose. Pick the day you took your very first dose of this medicine, even if it was months ago." else null
     }
 
     fun build(today: Long): NewMedicine? {

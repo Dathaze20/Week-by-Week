@@ -278,7 +278,7 @@ fun MedicinePage(vm: AppViewModel, data: AppData, id: Long) {
     var ask by rememberSaveable { mutableStateOf(false) }
     Card {
         TextBox("Name", name) { name = it }
-        DayField("First dose", started, vm.today, max = maxOf(vm.today, m.startDay)) { started = it }
+        DayField("When you first started it", started, vm.today, max = maxOf(vm.today, m.startDay)) { started = it }
         if (m.form == Form.VIAL.name) NumberBox("Strength on the vial", strength, "mg per mL") { strength = it }
         if (m.form != Form.TABLET.name) NumberBox("Throw away after opening (optional)", discard, "days") { discard = it }
         if (s.known.discardDays != null) Quiet("The ${s.known.brand} label gives ${s.known.discardDays} days for a multi-dose pen or vial. Single-use pens have no countdown, so leave this empty for those.")

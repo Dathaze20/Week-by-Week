@@ -139,6 +139,14 @@ class FlowTest {
         assertTrue(!shows("Ozempic"))
     }
 
+    @Test fun `a start date just before the next dose is questioned`() {
+        val d = MedicineDraft(); d.choose(Medicines.find("ozempic")); d.mg = "1"; d.nextDay = today + 2
+        assertNull(d.dateDoubt())
+        d.startDay = today; assertTrue(d.dateDoubt()!!.contains("only 2 days"))
+        d.startDay = today - 5; assertNull(d.dateDoubt()); d.startDay = today - 90; assertNull(d.dateDoubt())
+        d.startDay = today; d.nextDay = today; assertNull("starting today is fine", d.dateDoubt())
+    }
+
     @Test fun `every known medicine can be added`() {
         start()
         Medicines.all.forEach { k ->
